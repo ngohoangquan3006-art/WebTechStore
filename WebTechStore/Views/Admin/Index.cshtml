@@ -1,0 +1,74 @@
+﻿@model WebTechStore.Models.AdminDashboardViewModel
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="dashboard-header">
+    <h1>Dashboard Quản trị</h1>
+    <p>Thống kê tổng quan hệ thống</p>
+</div>
+
+<div class="dashboard-cards">
+    <div class="card card-users">
+        <div class="card-icon">👥</div>
+        <div class="card-title">Tổng số tài khoản</div>
+        <div class="card-value">@Model.TotalUsers</div>
+    </div>
+
+    <div class="card card-orders">
+        <div class="card-icon">🛒</div>
+        <div class="card-title">Tổng số đơn hàng</div>
+        <div class="card-value">@Model.TotalOrders</div>
+    </div>
+
+    <div class="card card-products">
+        <div class="card-icon">📦</div>
+        <div class="card-title">Tổng số sản phẩm</div>
+        <div class="card-value">@Model.TotalProducts</div>
+    </div>
+
+    <div class="card card-categories">
+        <div class="card-icon">🗂️</div>
+        <div class="card-title">Tổng số danh mục</div>
+        <div class="card-value">@Model.TotalCategories</div>
+    </div>
+</div>
+
+<div class="quick-actions">
+    <h3>Thao tác nhanh</h3>
+    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+        <a href="@Url.Action("QuanLyTaiKhoan")" class="btn btn-primary">Quản lý tài khoản</a>
+        <a href="@Url.Action("QuanLySanPham")" class="btn btn-primary">Quản lý sản phẩm</a>
+        <a href="@Url.Action("ThemSanPham")" class="btn btn-success">Thêm sản phẩm mới</a>
+    </div>
+</div>
+
+<style>
+    .dashboard-header {
+        margin-bottom: 2rem;
+    }
+
+        .dashboard-header h1 {
+            color: #343a40;
+            margin-bottom: 0.5rem;
+        }
+
+        .dashboard-header p {
+            color: #6c757d;
+        }
+
+    .quick-actions {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+        .quick-actions h3 {
+            color: #343a40;
+            margin-bottom: 1rem;
+        }
+</style>
+

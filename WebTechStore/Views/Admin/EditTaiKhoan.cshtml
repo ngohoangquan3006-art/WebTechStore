@@ -1,0 +1,42 @@
+﻿@model WebTechStore.Models.User
+@{
+    ViewBag.Title = "Sửa tài khoản";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <h1>Sửa thông tin tài khoản</h1>
+    <p>Cập nhật thông tin tài khoản: @Model.Username</p>
+</div>
+
+<div class="table-container">
+    @using (Html.BeginForm("EditTaiKhoan", "Admin", FormMethod.Post))
+    {
+        @Html.HiddenFor(model => model.Username)
+
+        <div class="form-group">
+            <label>Tên đăng nhập</label>
+            @Html.TextBoxFor(model => model.Username, new { @class = "form-control", @readonly = "readonly" })
+        </div>
+
+        <div class="form-group">
+            <label>Mật khẩu</label>
+            @Html.PasswordFor(model => model.Password, new { @class = "form-control", required = "required" })
+            @Html.ValidationMessageFor(model => model.Password, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            <label>Vai trò</label>
+            @Html.DropDownListFor(model => model.UserRole,
+                new SelectList(new[] {
+                    new { Value = "A", Text = "Admin" },
+                    new { Value = "C", Text = "Customer" }
+                }, "Value", "Text"), new { @class = "form-control" })
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-primary">Cập nhật</button>
+            <a href="@Url.Action("QuanLyTaiKhoan")" class="btn" style="background: #6c757d; color: white;">Hủy</a>
+        </div>
+    }
+</div>

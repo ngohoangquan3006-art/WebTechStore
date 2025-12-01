@@ -1,0 +1,49 @@
+﻿@model WebTechStore.Models.Product
+@{
+    ViewBag.Title = "Thêm sản phẩm";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <h1>Thêm sản phẩm mới</h1>
+    <p>Thêm sản phẩm mới vào cửa hàng</p>
+</div>
+
+<div class="table-container">
+    @using (Html.BeginForm("ThemSanPham", "Admin", FormMethod.Post))
+    {
+        <div class="form-group">
+            <label>Tên sản phẩm</label>
+            @Html.TextBoxFor(model => model.ProductName, new { @class = "form-control", required = "required" })
+            @Html.ValidationMessageFor(model => model.ProductName, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            <label>Mô tả</label>
+            @Html.TextAreaFor(model => model.ProductDecription, new { @class = "form-control", rows = 3 })
+            @Html.ValidationMessageFor(model => model.ProductDecription, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            <label>Giá</label>
+            @Html.TextBoxFor(model => model.ProductPrice, new { @class = "form-control", type = "number", step = "0.01", required = "required" })
+            @Html.ValidationMessageFor(model => model.ProductPrice, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            <label>Danh mục</label>
+            @Html.DropDownListFor(model => model.CategoryID, (SelectList)ViewBag.CategoryID, "Chọn danh mục", new { @class = "form-control", required = "required" })
+            @Html.ValidationMessageFor(model => model.CategoryID, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            <label>URL hình ảnh</label>
+            @Html.TextBoxFor(model => model.ProductImage, new { @class = "form-control", placeholder = "https://example.com/image.jpg" })
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-success">Thêm sản phẩm</button>
+            <a href="@Url.Action("QuanLySanPham")" class="btn" style="background: #6c757d; color: white;">Hủy</a>
+        </div>
+    }
+</div>

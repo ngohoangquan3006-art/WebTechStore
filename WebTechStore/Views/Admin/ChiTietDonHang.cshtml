@@ -1,0 +1,48 @@
+﻿@model IEnumerable<WebTechStore.Models.OrderDetail>
+@{
+    ViewBag.Title = "Chi tiết đơn hàng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var order = ViewBag.Order as WebTechStore.Models.Order;
+}
+
+<div class="page-header">
+    <h1>Chi tiết đơn hàng #@order.OrderID</h1>
+    <p>Thông tin chi tiết sản phẩm trong đơn hàng</p>
+</div>
+
+<div class="table-container">
+    <div style="background: #f8f9fa; padding: 1rem; border-radius: 5px; margin-bottom: 1.5rem;">
+        <h4>Thông tin đơn hàng</h4>
+        <p><strong>Khách hàng:</strong> @order.Customer?.CustomerName</p>
+        <p><strong>Ngày đặt:</strong> @order.OrderDate.ToString("dd/MM/yyyy")</p>
+        <p><strong>Tổng tiền:</strong> <span style="color: #dc3545; font-weight: bold;">@string.Format("{0:N0} đ", order.TotalAmount)</span></p>
+        <p><strong>Địa chỉ giao:</strong> @order.AddressDelivery</p>
+    </div>
+
+    <h4>Danh sách sản phẩm</h4>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Sản phẩm</th>
+                <th>Số lượng</th>
+                <th>Đơn giá</th>
+                <th>Thành tiền</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var detail in Model)
+            {
+                <tr>
+                    <td>@detail.Product?.ProductName</td>
+                    <td>@detail.Quantity</td>
+                    <td>@string.Format("{0:N0} đ", detail.UnitPrice)</td>
+                    <td style="color: #dc3545; font-weight: bold;">@string.Format("{0:N0} đ", detail.Quantity * detail.UnitPrice)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div style="text-align: right; margin-top: 1rem;">
+        <a href="@Url.Action("QuanLyDonHang")" class="btn btn-primary">Quay lại</a>
+    </div>
+</div>

@@ -1,0 +1,1053 @@
+﻿@model WebTechStore.Models.SearchViewModel
+@{
+    ViewBag.Title = "Tìm kiếm" + (!string.IsNullOrEmpty(Model.SearchKeyword) ? ": " + Model.SearchKeyword : "");
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="search-container">
+    <!-- Search Header -->
+    <div class="search-header">
+        <div class="search-box-large">
+            <form action="@Url.Action("Search", "Product")" method="get" class="search-form">
+                <input type="text" name="keyword" class="search-input-large"
+                       placeholder="Tìm kiếm sản phẩm, thương hiệu..."
+                       value="@Model.SearchKeyword">
+                <button type="submit" class="search-btn-large">
+                    🔍 Tìm kiếm
+                </button>
+            </form>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.SearchKeyword))
+        {
+            <div class="search-results-info">
+                <h1>Kết quả tìm kiếm: "<span class="search-keyword">@Model.SearchKeyword</span>"</h1>
+                <p>Tìm thấy <strong>@Model.Products.Count</strong> sản phẩm phù hợp</p>
+            </div>
+        }
+        else
+        {
+            <div class="search-results-info">
+                <h1>Tìm kiếm sản phẩm</h1>
+                <p>Nhập từ khóa để tìm kiếm sản phẩm bạn cần</p>
+            </div>
+        }
+    </div>
+
+    <!-- Search Content -->
+    <div class="search-content">
+        <!-- Filters Sidebar -->
+        <div class="filters-sidebar">
+            <div class="filters-card">
+                <h3>🔧 Bộ lọc tìm kiếm</h3>
+
+                <!-- Category Filter -->
+                <div class="filter-section">
+                    <h4>Danh mục</h4>
+                    <div class="category-filters">
+                        <a href="@Url.Action("Search", new { keyword = Model.SearchKeyword })"
+                           class="category-filter @(!Model.SelectedCategoryId.HasValue ? "active" : "")">
+                            Tất cả danh mục
+                        </a>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <a href="@Url.Action("Search", new { keyword = Model.SearchKeyword, categoryId = category.CategoryID })"
+                               class="category-filter @(Model.SelectedCategoryId == category.CategoryID ? "active" : "")">
+                                @category.CategoryName
+                                <span class="category-count">@Model.Products.Count(p => p.CategoryID == category.CategoryID)</span>
+                            </a>
+                        }
+                    </div>
+                </div>
+
+                <!-- Price Filter -->
+                <div class="filter-section">
+                    <h4>Khoảng giá</h4>
+                    <div class="price-filters">
+                        <a href="#" class="price-filter">Dưới 5 triệu</a>
+                        <a href="#" class="price-filter">5 - 10 triệu</a>
+                        <a href="#" class="price-filter">10 - 20 triệu</a>
+                        <a href="#" class="price-filter">Trên 20 triệu</a>
+                    </div>
+                </div>
+
+                <!-- Sort Options -->
+                <div class="filter-section">
+                    <h4>Sắp xếp</h4>
+                    <div class="sort-options">
+                        <select class="sort-select">
+                            <option value="newest">Mới nhất</option>
+                            <option value="price_asc">Giá thấp đến cao</option>
+                            <option value="price_desc">Giá cao đến thấp</option>
+                            <option value="name">Tên A-Z</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Reset Filters -->
+                <div class="filter-actions">
+                    <a href="@Url.Action("Search")" class="btn-reset-filters">
+                        🔄 Xóa bộ lọc
+                    </a>
+                </div>
+            </div>
+
+            <!-- Popular Searches -->
+            <div class="popular-searches">
+                <h4>🔍 Tìm kiếm phổ biến</h4>
+                <div class="popular-tags">
+                    <a href="@Url.Action("Search", new { keyword = "iPhone" })" class="popular-tag">iPhone</a>
+                    <a href="@Url.Action("Search", new { keyword = "Samsung" })" class="popular-tag">Samsung</a>
+                    <a href="@Url.Action("Search", new { keyword = "Laptop" })" class="popular-tag">Laptop</a>
+                    <a href="@Url.Action("Search", new { keyword = "Tai nghe" })" class="popular-tag">Tai nghe</a>
+                    <a href="@Url.Action("Search", new { keyword = "Apple" })" class="popular-tag">Apple</a>
+                    <a href="@Url.Action("Search", new { keyword = "Gaming" })" class="popular-tag">Gaming</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div class="search-results">
+            <!-- Results Header -->
+            <div class="results-header">
+                <div class="results-stats">
+                    <span class="results-count">@Model.Products.Count sản phẩm</span>
+                    <span class="results-sort">
+                        Sắp xếp:
+                        <select class="sort-select-mobile">
+                            <option>Mới nhất</option>
+                            <option>Giá thấp đến cao</option>
+                            <option>Giá cao đến thấp</option>
+                            <option>Tên A-Z</option>
+                        </select>
+                    </span>
+                </div>
+
+                <div class="view-options">
+                    <button class="view-option active" data-view="grid">
+                        🔲
+                    </button>
+                    <button class="view-option" data-view="list">
+                        📄
+                    </button>
+                </div>
+            </div>
+
+            <!-- Products Grid/List -->
+            @if (Model.Products.Any())
+            {
+                <div class="products-container grid-view" id="products-container">
+                    @foreach (var product in Model.Products)
+                    {
+                        <div class="search-product-card">
+                            <a href="@Url.Action("Details", "Product", new { id = product.ProductID })" class="product-link">
+                                <div class="product-image">
+                                    @if (!string.IsNullOrEmpty(product.ProductImage))
+                                    {
+                                        <img src="@product.ProductImage" alt="@product.ProductName">
+                                    }
+                                    else
+                                    {
+                                        <img src="https://via.placeholder.com/250x250/cccccc/666666?text=TechStore"
+                                             alt="@product.ProductName">
+                                    }
+                                    <div class="product-badge">
+                                        @if (product.ProductPrice > 20000000)
+                                        {<span>PREMIUM</span> }
+                                        else if (product.ProductPrice < 5000000)
+                                        { <span>GIÁ SỐC</span> }
+                                        else
+                                        { <span>BÁN CHẠY</span>}
+                                    </div>
+                                    <button class="quick-view-btn" data-product-id="@product.ProductID">
+                                        👁️
+                                    </button>
+                                </div>
+
+                                <div class="product-info">
+                                    <span class="product-category">@product.Category?.CategoryName</span>
+                                    <h3 class="product-name">@product.ProductName</h3>
+                                    <p class="product-description">
+                                        @(product.ProductDecription.Length > 80 ? product.ProductDecription.Substring(0, 80) + "..." : product.ProductDecription)
+                                    </p>
+                                    <div class="product-price">@string.Format("{0:N0} ₫", product.ProductPrice)</div>
+
+                                    <div class="product-actions">
+                                        <button class="btn-add-cart" data-product-id="@product.ProductID">
+                                            🛒 Thêm giỏ hàng
+                                        </button>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    }
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination">
+                    <a href="#" class="page-nav prev">← Trước</a>
+                    <a href="#" class="page-number active">1</a>
+                    <a href="#" class="page-number">2</a>
+                    <a href="#" class="page-number">3</a>
+                    <span class="page-dots">...</span>
+                    <a href="#" class="page-number">10</a>
+                    <a href="#" class="page-nav next">Sau →</a>
+                </div>
+            }
+            else
+            {
+                <!-- No Results -->
+                <div class="no-results">
+                    <div class="no-results-icon">🔍</div>
+                    <h3>Không tìm thấy sản phẩm phù hợp</h3>
+                    <p>Hãy thử:</p>
+                    <ul>
+                        <li>Kiểm tra lại từ khóa tìm kiếm</li>
+                        <li>Sử dụng từ khóa ngắn gọn hơn</li>
+                        <li>Thử tìm kiếm với từ khóa khác</li>
+                        <li>Xóa bộ lọc danh mục</li>
+                    </ul>
+                    <div class="no-results-actions">
+                        <a href="@Url.Action("Search")" class="btn-clear-search">
+                            🔄 Xóa tìm kiếm
+                        </a>
+                        <a href="@Url.Action("Index", "Home")" class="btn-back-home">
+                            🏠 Quay về trang chủ
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Search Container */
+    .search-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    /* Search Header */
+    .search-header {
+        margin-bottom: 40px;
+    }
+
+    .search-box-large {
+        margin-bottom: 30px;
+    }
+
+    .search-form {
+        display: flex;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .search-input-large {
+        flex: 1;
+        padding: 18px 25px;
+        border: 2px solid #dc3545;
+        border-right: none;
+        border-radius: 30px 0 0 30px;
+        font-size: 1.1rem;
+        outline: none;
+    }
+
+    .search-input-large:focus {
+        box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+    }
+
+    .search-btn-large {
+        padding: 0 40px;
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        color: white;
+        border: none;
+        border-radius: 0 30px 30px 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .search-btn-large:hover {
+        background: linear-gradient(135deg, #c82333, #b21f2d);
+        transform: translateX(2px);
+    }
+
+    .search-results-info {
+        text-align: center;
+        padding: 20px 0;
+    }
+
+    .search-results-info h1 {
+        color: #2c3e50;
+        font-size: 2rem;
+        margin-bottom: 10px;
+    }
+
+    .search-keyword {
+        color: #dc3545;
+        background: #fff5f5;
+        padding: 2px 10px;
+        border-radius: 5px;
+    }
+
+    .search-results-info p {
+        color: #6c757d;
+        font-size: 1.1rem;
+    }
+
+    /* Search Content */
+    .search-content {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 30px;
+    }
+
+    @@media (max-width: 992px) {
+        .search-content {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Filters Sidebar */
+    .filters-sidebar {
+        position: sticky;
+        top: 20px;
+        height: fit-content;
+    }
+
+    .filters-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        margin-bottom: 25px;
+        border: 1px solid #e9ecef;
+    }
+
+    .filters-card h3 {
+        color: #2c3e50;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #e9ecef;
+        font-size: 1.2rem;
+    }
+
+    /* Filter Sections */
+    .filter-section {
+        margin-bottom: 25px;
+    }
+
+    .filter-section h4 {
+        color: #495057;
+        margin-bottom: 15px;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    /* Category Filters */
+    .category-filters {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .category-filter {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #495057;
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+    }
+
+    .category-filter:hover {
+        background: #e9ecef;
+        color: #dc3545;
+        border-color: #dc3545;
+    }
+
+    .category-filter.active {
+        background: #dc3545;
+        color: white;
+        font-weight: 600;
+    }
+
+    .category-count {
+        background: white;
+        color: #6c757d;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .category-filter.active .category-count {
+        background: rgba(255,255,255,0.2);
+        color: white;
+    }
+
+    /* Price Filters */
+    .price-filters {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .price-filter {
+        padding: 10px 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #495057;
+        transition: all 0.3s ease;
+    }
+
+    .price-filter:hover {
+        background: #e9ecef;
+        color: #dc3545;
+    }
+
+    /* Sort Options */
+    .sort-select {
+        width: 100%;
+        padding: 10px 15px;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        background: white;
+        color: #495057;
+        font-size: 0.95rem;
+        cursor: pointer;
+    }
+
+    .sort-select:focus {
+        outline: none;
+        border-color: #dc3545;
+        box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+    }
+
+    /* Reset Filters */
+    .filter-actions {
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid #e9ecef;
+    }
+
+    .btn-reset-filters {
+        display: block;
+        padding: 12px;
+        background: #6c757d;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        text-align: center;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-reset-filters:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+    }
+
+    /* Popular Searches */
+    .popular-searches {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        border: 1px solid #e9ecef;
+    }
+
+    .popular-searches h4 {
+        color: #2c3e50;
+        margin-bottom: 20px;
+        font-size: 1.1rem;
+    }
+
+    .popular-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .popular-tag {
+        padding: 8px 15px;
+        background: #f8f9fa;
+        color: #495057;
+        text-decoration: none;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+    }
+
+    .popular-tag:hover {
+        background: #dc3545;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* Results Header */
+    .results-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding: 20px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+    }
+
+    .results-stats {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .results-count {
+        font-weight: 600;
+        color: #2c3e50;
+        font-size: 1.1rem;
+    }
+
+    .results-sort {
+        color: #6c757d;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .sort-select-mobile {
+        padding: 8px 15px;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        background: white;
+        color: #495057;
+        font-size: 0.9rem;
+        cursor: pointer;
+        display: none;
+    }
+
+    @@media (max-width: 768px) {
+        .sort-select-mobile {
+            display: block;
+        }
+        .results-sort span:first-child {
+            display: none;
+        }
+    }
+
+    /* View Options */
+    .view-options {
+        display: flex;
+        gap: 10px;
+    }
+
+    .view-option {
+        width: 40px;
+        height: 40px;
+        border: 1px solid #dee2e6;
+        background: white;
+        border-radius: 6px;
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .view-option:hover {
+        border-color: #dc3545;
+        color: #dc3545;
+    }
+
+    .view-option.active {
+        background: #dc3545;
+        color: white;
+        border-color: #dc3545;
+    }
+
+    /* Products Container */
+    .products-container {
+        display: grid;
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+
+    .grid-view {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    }
+
+    .list-view {
+        grid-template-columns: 1fr;
+    }
+
+    .list-view .search-product-card {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        gap: 25px;
+    }
+
+    @@media (max-width: 768px) {
+        .list-view .search-product-card {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Search Product Card */
+    .search-product-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+        border: 1px solid #f1f1f1;
+    }
+
+    .search-product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        border-color: #dc3545;
+    }
+
+    .product-link {
+        text-decoration: none;
+        color: inherit;
+        display: block;
+        padding: 20px;
+    }
+
+    .list-view .product-link {
+        display: contents;
+    }
+
+    .product-image {
+        position: relative;
+        height: 200px;
+        margin-bottom: 15px;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #f8f9fa;
+    }
+
+    .list-view .product-image {
+        height: 180px;
+        margin-bottom: 0;
+    }
+
+    .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 20px;
+        transition: transform 0.5s ease;
+    }
+
+    .search-product-card:hover .product-image img {
+        transform: scale(1.05);
+    }
+
+    .product-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: #dc3545;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 15px;
+        font-size: 0.7rem;
+        font-weight: 700;
+    }
+
+    .quick-view-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: rgba(255,255,255,0.9);
+        border: none;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        font-size: 1rem;
+        cursor: pointer;
+        opacity: 0;
+        transform: translateY(-10px);
+        transition: all 0.3s ease;
+    }
+
+    .search-product-card:hover .quick-view-btn {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* Product Info */
+    .product-info {
+        padding: 0 5px;
+    }
+
+    .product-category {
+        color: #dc3545;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .product-name {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: #2c3e50;
+        line-height: 1.3;
+        height: 45px;
+        overflow: hidden;
+    }
+
+    .list-view .product-name {
+        height: auto;
+        font-size: 1.2rem;
+    }
+
+    .product-description {
+        color: #7f8c8d;
+        font-size: 0.9rem;
+        margin-bottom: 15px;
+        line-height: 1.4;
+        height: 40px;
+        overflow: hidden;
+    }
+
+    .list-view .product-description {
+        height: auto;
+        margin-bottom: 20px;
+    }
+
+    .product-price {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: #dc3545;
+        margin-bottom: 15px;
+    }
+
+    /* Product Actions */
+    .product-actions {
+        margin-top: 15px;
+    }
+
+    .btn-add-cart {
+        width: 100%;
+        padding: 12px;
+        background: #f8f9fa;
+        color: #495057;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+    }
+
+    .btn-add-cart:hover {
+        background: #e9ecef;
+        transform: translateY(-2px);
+    }
+
+    /* Pagination */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-top: 40px;
+    }
+
+    .page-nav,
+    .page-number {
+        padding: 10px 18px;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        text-decoration: none;
+        color: #495057;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        min-width: 45px;
+        text-align: center;
+    }
+
+    .page-nav:hover,
+    .page-number:hover {
+        border-color: #dc3545;
+        color: #dc3545;
+    }
+
+    .page-number.active {
+        background: #dc3545;
+        color: white;
+        border-color: #dc3545;
+    }
+
+    .page-dots {
+        color: #6c757d;
+        padding: 0 5px;
+    }
+
+    /* No Results */
+    .no-results {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    }
+
+    .no-results-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        opacity: 0.3;
+    }
+
+    .no-results h3 {
+        color: #6c757d;
+        margin-bottom: 20px;
+        font-size: 1.5rem;
+    }
+
+    .no-results p {
+        color: #495057;
+        margin-bottom: 15px;
+        font-size: 1.1rem;
+    }
+
+    .no-results ul {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 30px;
+        max-width: 400px;
+        margin: 0 auto 30px;
+    }
+
+    .no-results li {
+        padding: 8px 0;
+        color: #6c757d;
+        text-align: left;
+        position: relative;
+        padding-left: 25px;
+    }
+
+    .no-results li:before {
+        content: "•";
+        color: #dc3545;
+        position: absolute;
+        left: 0;
+        font-size: 1.2rem;
+    }
+
+    .no-results-actions {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .btn-clear-search,
+    .btn-back-home {
+        padding: 12px 30px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-clear-search {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn-clear-search:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+    }
+
+    .btn-back-home {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-back-home:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+    }
+
+    /* Responsive */
+    @@media (max-width: 1200px) {
+        .grid-view {
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .search-input-large {
+            padding: 15px 20px;
+            font-size: 1rem;
+        }
+
+        .search-btn-large {
+            padding: 0 30px;
+            font-size: 1rem;
+        }
+
+        .results-header {
+            flex-direction: column;
+            gap: 15px;
+            align-items: stretch;
+        }
+
+        .results-stats {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 15px;
+        }
+
+        .view-options {
+            align-self: center;
+        }
+
+        .grid-view {
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .product-image {
+            height: 150px;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .grid-view {
+            grid-template-columns: 1fr;
+        }
+
+        .search-form {
+            flex-direction: column;
+        }
+
+        .search-input-large {
+            border-radius: 30px;
+            border-right: 2px solid #dc3545;
+            margin-bottom: 10px;
+        }
+
+        .search-btn-large {
+            border-radius: 30px;
+            padding: 15px;
+        }
+
+        .no-results-actions {
+            flex-direction: column;
+        }
+
+        .btn-clear-search,
+        .btn-back-home {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+
+@section scripts {
+    <script>
+    // View Toggle
+    document.querySelectorAll('.view-option').forEach(button => {
+        button.addEventListener('click', function() {
+            const viewType = this.dataset.view;
+
+            // Update active button
+            document.querySelectorAll('.view-option').forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+
+            // Update container class
+            const container = document.getElementById('products-container');
+            container.classList.remove('grid-view', 'list-view');
+            container.classList.add(viewType + '-view');
+        });
+    });
+
+    // Sort Select Change
+    document.querySelectorAll('.sort-select, .sort-select-mobile').forEach(select => {
+        select.addEventListener('change', function() {
+            // Implement sorting logic here
+            console.log('Sort by:', this.value);
+        });
+    });
+
+    // Price Filter Click
+    document.querySelectorAll('.price-filter').forEach(filter => {
+        filter.addEventListener('click', function(e) {
+            e.preventDefault();
+            // Implement price filtering logic here
+            console.log('Price filter clicked');
+        });
+    });
+
+    // Quick View
+    document.querySelectorAll('.quick-view-btn').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const productId = this.dataset.productId;
+            window.location.href = '@Url.Action("Details", "Product")/' + productId;
+        });
+    });
+
+    // Add to Cart from Search Results
+    document.querySelectorAll('.btn-add-cart').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const productId = this.dataset.productId;
+            addToCart(productId);
+        });
+    });
+
+    // Copy functions from Index page
+    function addToCart(productId, quantity = 1) {
+        $.ajax({
+            url: '@Url.Action("AddToCart", "Cart")',
+            type: 'POST',
+            data: { productId: productId, quantity: quantity },
+            success: function(response) {
+                if (response.success) {
+                    updateCartCount(response.cartCount);
+                    showNotification('success', '🎉 Đã thêm vào giỏ hàng!');
+                } else {
+                    showNotification('error', '❌ ' + response.message);
+                }
+            }
+        });
+    }
+
+    function updateCartCount(count) {
+        const cartCountElements = document.querySelectorAll('.cart-count');
+        cartCountElements.forEach(element => {
+            element.textContent = count;
+            element.style.transform = 'scale(1.3)';
+            setTimeout(() => element.style.transform = 'scale(1)', 300);
+        });
+    }
+
+    function showNotification(type, message) {
+        // Use the same notification function from Index page
+        alert(message); // Temporary
+    }
+    </script>
+}

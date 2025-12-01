@@ -1,0 +1,955 @@
+﻿@model WebTechStore.Models.CategoryProductsViewModel
+@{
+    ViewBag.Title = Model.Category.CategoryName + " - TechStore";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var db = new WebTechStore.Models.DBTECHSTOREEntities();
+    // Danh sách sắp xếp
+    var sortOptions = new[]
+{
+        new { Value = "newest", Text = "Mới nhất" },
+        new { Value = "price_asc", Text = "Giá thấp đến cao" },
+        new { Value = "price_desc", Text = "Giá cao đến thấp" },
+        new { Value = "name", Text = "Tên A-Z" },
+        new { Value = "popular", Text = "Phổ biến nhất" }
+
+    };
+}
+
+<div class="category-products-container">
+    <!-- Category Header -->
+    <div class="category-header">
+        <div class="breadcrumb">
+            <a href="@Url.Action("Index", "Home")">Trang chủ</a> /
+            <a href="@Url.Action("All", "Category")">Danh mục</a> /
+            <span>@Model.Category.CategoryName</span>
+        </div>
+
+        <div class="category-hero">
+            <div class="category-info">
+                <h1 class="category-title">@Model.Category.CategoryName</h1>
+                <p class="category-description">
+                    Khám phá các sản phẩm @Model.Category.CategoryName.ToLower() chính hãng, chất lượng cao với giá tốt nhất thị trường.
+                </p>
+                <div class="category-stats">
+                    <span class="stat-item">
+                        <strong>@Model.TotalProducts</strong> sản phẩm
+                    </span>
+                    <span class="stat-item">
+                        <strong>@Model.OtherCategories.Count</strong> danh mục khác
+                    </span>
+                </div>
+            </div>
+
+            <div class="category-icon">
+                @if (Model.Category.CategoryName.Contains("Điện thoại"))
+                {<span>📱</span> }
+                else if (Model.Category.CategoryName.Contains("Laptop"))
+                { <span>💻</span> }
+                else if (Model.Category.CategoryName.Contains("Tai nghe"))
+                { <span>🎧</span> }
+                else if (Model.Category.CategoryName.Contains("Đồng hồ"))
+                { <span>⌚</span> }
+                else if (Model.Category.CategoryName.Contains("Phụ kiện"))
+                { <span>🔧</span> }
+                else
+                { <span>📦</span>}
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Content -->
+    <div class="category-content">
+        <!-- Filters Sidebar -->
+        <div class="category-sidebar">
+            <!-- Other Categories -->
+            <div class="sidebar-section">
+                <h3>📂 Danh mục khác</h3>
+                <div class="other-categories">
+                    @foreach (var cat in Model.OtherCategories)
+                    {
+                        <a href="@Url.Action("Products", new { id = cat.CategoryID })"
+                           class="other-category @(cat.CategoryID == Model.Category.CategoryID ? "active" : "")">
+                            <span class="cat-icon">
+                                @if (cat.CategoryName.Contains("Điện thoại"))
+                                {<span>📱</span> }
+                                else if (cat.CategoryName.Contains("Laptop"))
+                                { <span>💻</span> }
+                                else if (cat.CategoryName.Contains("Tai nghe"))
+                                { <span>🎧</span> }
+                                else if (cat.CategoryName.Contains("Đồng hồ"))
+                                { <span>⌚</span> }
+                                else if (cat.CategoryName.Contains("Phụ kiện"))
+                                { <span>🔧</span> }
+                                else
+                                { <span>📦</span>}
+                            </span>
+                            <span class="cat-name">@cat.CategoryName</span>
+                            <span class="cat-count">@db.Product.Count(p => p.CategoryID == cat.CategoryID)</span>
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <!-- Price Filter -->
+            <div class="sidebar-section">
+                <h3>💰 Lọc theo giá</h3>
+                <div class="price-filter">
+                    <div class="price-range">
+                        <input type="range" min="0" max="50000000" value="25000000" class="slider" id="priceRange">
+                        <div class="price-labels">
+                            <span>0 đ</span>
+                            <span id="currentPrice">25.000.000 đ</span>
+                            <span>50.000.000 đ</span>
+                        </div>
+                    </div>
+                    <button class="btn-apply-price">Áp dụng</button>
+                </div>
+            </div>
+
+            <!-- Sort Options -->
+            <div class="sidebar-section">
+                <h3>🔧 Sắp xếp</h3>
+                <div class="sort-options">
+                    @foreach (var option in sortOptions)
+                    {
+                        <a href="@Url.Action("Products", new { id = Model.Category.CategoryID, sort = option.Value })"
+                           class="sort-option @(Model.SortOption == option.Value ? "active" : "")">
+                            @option.Text
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <!-- Promo Banner -->
+            <div class="sidebar-promo">
+                <div class="promo-content">
+                    <h4>🎁 Ưu đãi đặc biệt</h4>
+                    <p>Giảm thêm 5% khi mua 2 sản phẩm trở lên</p>
+                    <small>Sử dụng mã: <strong>CATEGORY5</strong></small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Section -->
+        <div class="category-products">
+            <!-- Products Header -->
+            <div class="products-header">
+                <div class="products-info">
+                    <h2>Sản phẩm @Model.Category.CategoryName</h2>
+                    <p>Hiển thị @((Model.CurrentPage - 1) * Model.PageSize + 1)-@Math.Min(Model.CurrentPage * Model.PageSize, Model.TotalProducts) của @Model.TotalProducts sản phẩm</p>
+                </div>
+
+                <div class="view-options">
+                    <span>Hiển thị:</span>
+                    <select class="page-size-select">
+                        <option value="12" @(Model.PageSize == 12 ? "selected" : "")>12 sản phẩm</option>
+                        <option value="24" @(Model.PageSize == 24 ? "selected" : "")>24 sản phẩm</option>
+                        <option value="36" @(Model.PageSize == 36 ? "selected" : "")>36 sản phẩm</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            @if (Model.Products.Any())
+            {
+                <div class="products-grid">
+                    @foreach (var product in Model.Products)
+                    {
+                        <div class="category-product-card">
+                            <a href="@Url.Action("Details", "Product", new { id = product.ProductID })" class="product-link">
+                                <div class="product-image">
+                                    @if (!string.IsNullOrEmpty(product.ProductImage))
+                                    {
+                                        <img src="@product.ProductImage" alt="@product.ProductName">
+                                    }
+                                    else
+                                    {
+                                        <img src="https://via.placeholder.com/300x300/cccccc/666666?text=TechStore"
+                                             alt="@product.ProductName">
+                                    }
+                                    <div class="product-badge">
+                                        @if (product.ProductPrice > 20000000)
+                                        {<span>PREMIUM</span> }
+                                        else if (product.ProductPrice < 5000000)
+                                        { <span>GIÁ SỐC</span> }
+                                        else
+                                        { <span>BÁN CHẠY</span>}
+                                    </div>
+                                </div>
+
+                                <div class="product-info">
+                                    <span class="product-category">@product.Category?.CategoryName</span>
+                                    <h3 class="product-name">@product.ProductName</h3>
+                                    <p class="product-description">
+                                        @{
+                                            var desc = product.ProductDecription ?? "";
+                                            desc = desc.Length > 60 ? desc.Substring(0, 60) + "..." : desc;
+                                        }
+                                        @desc
+                                    </p>
+                                    <div class="product-price">@string.Format("{0:N0} ₫", product.ProductPrice)</div>
+
+                                    <div class="product-rating">
+                                        <span class="stars">⭐⭐⭐⭐⭐</span>
+                                        <span class="rating-count">(128)</span>
+                                    </div>
+
+                                    <div class="product-actions">
+                                        <button class="btn-add-cart" data-product-id="@product.ProductID">
+                                            🛒 Thêm giỏ hàng
+                                        </button>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    }
+                </div>
+
+                if (Model.TotalPages > 1)
+                {
+                    <div class="pagination">
+                        @if (Model.HasPreviousPage)
+                        {
+                            <a href="@Url.Action("Products", new { id = Model.Category.CategoryID, sort = Model.SortOption, page = Model.CurrentPage - 1, pageSize = Model.PageSize })"
+                               class="page-nav prev">
+                                ← Trang trước
+                            </a>
+                        }
+
+                        @for (int i = Model.StartPage; i <= Model.EndPage; i++)
+                        {
+                            <a href="@Url.Action("Products", new { id = Model.Category.CategoryID, sort = Model.SortOption, page = i, pageSize = Model.PageSize })"
+                               class="page-number @(i == Model.CurrentPage ? "active" : "")">
+                                @i
+                            </a>
+                        }
+
+                        @if (Model.HasNextPage)
+                        {
+                            <a href="@Url.Action("Products", new { id = Model.Category.CategoryID, sort = Model.SortOption, page = Model.CurrentPage + 1, pageSize = Model.PageSize })"
+                               class="page-nav next">
+                                Trang sau →
+                            </a>
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <!-- No Products -->
+                <div class="no-products">
+                    <div class="no-products-icon">📦</div>
+                    <h3>Không có sản phẩm trong danh mục này</h3>
+                    <p>Danh mục @Model.Category.CategoryName hiện chưa có sản phẩm. Vui lòng quay lại sau!</p>
+                    <div class="no-products-actions">
+                        <a href="@Url.Action("All", "Category")" class="btn-browse-categories">
+                            📂 Duyệt danh mục khác
+                        </a>
+                        <a href="@Url.Action("Index", "Home")" class="btn-back-home">
+                            🏠 Về trang chủ
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Category Products Container */
+    .category-products-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    /* Category Header */
+    .category-header {
+        margin-bottom: 40px;
+    }
+
+    .breadcrumb {
+        margin-bottom: 20px;
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+
+    .breadcrumb a {
+        color: #007bff;
+        text-decoration: none;
+    }
+
+    .breadcrumb a:hover {
+        text-decoration: underline;
+    }
+
+    .breadcrumb span {
+        color: #495057;
+        font-weight: 500;
+    }
+
+    .category-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 15px;
+        padding: 40px;
+        color: white;
+    }
+
+    .category-info {
+        flex: 1;
+    }
+
+    .category-title {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        font-weight: 800;
+    }
+
+    .category-description {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        margin-bottom: 20px;
+        max-width: 600px;
+    }
+
+    .category-stats {
+        display: flex;
+        gap: 30px;
+    }
+
+    .stat-item {
+        font-size: 1.1rem;
+    }
+
+    .stat-item strong {
+        font-size: 1.5rem;
+        margin-right: 5px;
+    }
+
+    .category-icon {
+        font-size: 6rem;
+        opacity: 0.8;
+    }
+
+    /* Category Content */
+    .category-content {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 30px;
+    }
+
+    @@media (max-width: 992px) {
+        .category-content {
+            grid-template-columns: 1fr;
+        }
+
+        .category-hero {
+            flex-direction: column;
+            text-align: center;
+            gap: 20px;
+        }
+
+        .category-stats {
+            justify-content: center;
+        }
+    }
+
+    /* Category Sidebar */
+    .category-sidebar {
+        position: sticky;
+        top: 20px;
+        height: fit-content;
+    }
+
+    .sidebar-section {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        border: 1px solid #e9ecef;
+    }
+
+    .sidebar-section h3 {
+        color: #2c3e50;
+        margin-bottom: 20px;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    /* Other Categories */
+    .other-categories {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .other-category {
+        display: flex;
+        align-items: center;
+        padding: 12px 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #495057;
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+    }
+
+    .other-category:hover {
+        background: #e9ecef;
+        color: #dc3545;
+        border-color: #dc3545;
+    }
+
+    .other-category.active {
+        background: #dc3545;
+        color: white;
+        font-weight: 600;
+    }
+
+    .cat-icon {
+        font-size: 1.2rem;
+        margin-right: 12px;
+        width: 24px;
+        text-align: center;
+    }
+
+    .cat-name {
+        flex: 1;
+    }
+
+    .cat-count {
+        background: white;
+        color: #6c757d;
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .other-category.active .cat-count {
+        background: rgba(255,255,255,0.2);
+        color: white;
+    }
+
+    /* Price Filter */
+    .price-filter {
+        margin-top: 15px;
+    }
+
+    .price-range {
+        margin-bottom: 15px;
+    }
+
+    .slider {
+        width: 100%;
+        height: 6px;
+        border-radius: 3px;
+        background: #dee2e6;
+        outline: none;
+        -webkit-appearance: none;
+    }
+
+    .slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #dc3545;
+        cursor: pointer;
+    }
+
+    .price-labels {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 10px;
+        color: #6c757d;
+        font-size: 0.9rem;
+    }
+
+    #currentPrice {
+        color: #dc3545;
+        font-weight: 600;
+    }
+
+    .btn-apply-price {
+        width: 100%;
+        padding: 10px;
+        background: #dc3545;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-apply-price:hover {
+        background: #c82333;
+    }
+
+    /* Sort Options */
+    .sort-options {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .sort-option {
+        padding: 10px 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #495057;
+        transition: all 0.3s ease;
+    }
+
+    .sort-option:hover {
+        background: #e9ecef;
+        color: #dc3545;
+    }
+
+    .sort-option.active {
+        background: #dc3545;
+        color: white;
+        font-weight: 600;
+    }
+
+    /* Sidebar Promo */
+    .sidebar-promo {
+        background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+        border-radius: 12px;
+        padding: 25px;
+        color: #721c24;
+        text-align: center;
+    }
+
+    .promo-content h4 {
+        margin-bottom: 10px;
+        font-size: 1.2rem;
+    }
+
+    .promo-content p {
+        margin-bottom: 5px;
+        font-size: 0.95rem;
+    }
+
+    .promo-content small {
+        font-size: 0.85rem;
+        opacity: 0.9;
+    }
+
+    /* Products Section */
+    .category-products {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        border: 1px solid #e9ecef;
+    }
+
+    /* Products Header */
+    .products-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .products-info h2 {
+        color: #2c3e50;
+        margin-bottom: 5px;
+        font-size: 1.5rem;
+    }
+
+    .products-info p {
+        color: #6c757d;
+        font-size: 0.95rem;
+    }
+
+    .view-options {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #6c757d;
+        font-size: 0.95rem;
+    }
+
+    .page-size-select {
+        padding: 8px 15px;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        background: white;
+        color: #495057;
+        font-size: 0.9rem;
+        cursor: pointer;
+    }
+
+    /* Products Grid */
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+
+    .category-product-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+        border: 1px solid #f1f1f1;
+    }
+
+    .category-product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        border-color: #dc3545;
+    }
+
+    .product-link {
+        text-decoration: none;
+        color: inherit;
+        display: block;
+        padding: 20px;
+    }
+
+    .product-image {
+        position: relative;
+        height: 200px;
+        margin-bottom: 15px;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #f8f9fa;
+    }
+
+    .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 20px;
+        transition: transform 0.5s ease;
+    }
+
+    .category-product-card:hover .product-image img {
+        transform: scale(1.05);
+    }
+
+    .product-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: #dc3545;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 15px;
+        font-size: 0.7rem;
+        font-weight: 700;
+    }
+
+    /* Product Info */
+    .product-category {
+        color: #dc3545;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .product-name {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: #2c3e50;
+        line-height: 1.3;
+        height: 45px;
+        overflow: hidden;
+    }
+
+    .product-description {
+        color: #7f8c8d;
+        font-size: 0.9rem;
+        margin-bottom: 15px;
+        line-height: 1.4;
+        height: 40px;
+        overflow: hidden;
+    }
+
+    .product-price {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: #dc3545;
+        margin-bottom: 10px;
+    }
+
+    .product-rating {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 15px;
+    }
+
+    .stars {
+        color: #ffc107;
+    }
+
+    .rating-count {
+        color: #6c757d;
+        font-size: 0.85rem;
+    }
+
+    /* Product Actions */
+    .product-actions {
+        margin-top: 15px;
+    }
+
+    .btn-add-cart {
+        width: 100%;
+        padding: 12px;
+        background: #f8f9fa;
+        color: #495057;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+    }
+
+    .btn-add-cart:hover {
+        background: #e9ecef;
+        transform: translateY(-2px);
+    }
+
+    /* Pagination */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-top: 40px;
+        flex-wrap: wrap;
+    }
+
+    .page-nav,
+    .page-number {
+        padding: 10px 18px;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        text-decoration: none;
+        color: #495057;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        min-width: 45px;
+        text-align: center;
+    }
+
+    .page-nav:hover,
+    .page-number:hover {
+        border-color: #dc3545;
+        color: #dc3545;
+    }
+
+    .page-number.active {
+        background: #dc3545;
+        color: white;
+        border-color: #dc3545;
+    }
+
+    /* No Products */
+    .no-products {
+        text-align: center;
+        padding: 60px 20px;
+    }
+
+    .no-products-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        opacity: 0.3;
+    }
+
+    .no-products h3 {
+        color: #6c757d;
+        margin-bottom: 15px;
+        font-size: 1.5rem;
+    }
+
+    .no-products p {
+        color: #495057;
+        margin-bottom: 30px;
+        max-width: 400px;
+        margin: 0 auto 30px;
+    }
+
+    .no-products-actions {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .btn-browse-categories,
+    .btn-back-home {
+        padding: 12px 25px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-browse-categories {
+        background: #007bff;
+        color: white;
+    }
+
+    .btn-browse-categories:hover {
+        background: #0056b3;
+        transform: translateY(-2px);
+    }
+
+    .btn-back-home {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-back-home:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+    }
+
+    /* Responsive */
+    @@media (max-width: 1200px) {
+        .products-grid {
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .products-header {
+            flex-direction: column;
+            gap: 15px;
+            align-items: stretch;
+            text-align: center;
+        }
+
+        .view-options {
+            justify-content: center;
+        }
+
+        .products-grid {
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .product-image {
+            height: 150px;
+        }
+
+        .pagination {
+            flex-wrap: wrap;
+        }
+
+        .no-products-actions {
+            flex-direction: column;
+        }
+
+        .btn-browse-categories,
+        .btn-back-home {
+            width: 100%;
+            text-align: center;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .category-hero {
+            padding: 25px;
+        }
+
+        .category-title {
+            font-size: 2rem;
+        }
+
+        .category-stats {
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .products-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+@section scripts {
+    <script>
+    // Price Range Slider
+    const priceRange = document.getElementById('priceRange');
+    const currentPrice = document.getElementById('currentPrice');
+
+    priceRange.addEventListener('input', function() {
+        const price = parseInt(this.value).toLocaleString('vi-VN');
+        currentPrice.textContent = price + ' đ';
+    });
+
+    // Apply Price Filter
+    document.querySelector('.btn-apply-price').addEventListener('click', function() {
+        const maxPrice = priceRange.value;
+        // Implement price filtering logic here
+        alert('Lọc theo giá: Tối đa ' + parseInt(maxPrice).toLocaleString('vi-VN') + ' đ');
+    });
+
+    // Page Size Select
+    document.querySelector('.page-size-select').addEventListener('change', function() {
+        const pageSize = this.value;
+        window.location.href = '@Url.Action("Products", new { id = Model.Category.CategoryID, sort = Model.SortOption, page = 1 })' + '&pageSize=' + pageSize;
+    });
+
+    // Add to Cart
+    document.querySelectorAll('.btn-add-cart').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const productId = this.dataset.productId;
+            addToCart(productId);
+        });
+    });
+
+    // Copy functions from Index page
+    function addToCart(productId, quantity = 1) {
+        $.ajax({
+            url: '@Url.Action("AddToCart", "Cart")',
+            type: 'POST',
+            data: { productId: productId, quantity: quantity },
+            success: function(response) {
+                if (response.success) {
+                    updateCartCount(response.cartCount);
+                    showNotification('success', '🎉 Đã thêm vào giỏ hàng!');
+                } else {
+                    showNotification('error', '❌ ' + response.message);
+                }
+            }
+        });
+    }
+
+    function updateCartCount(count) {
+        const cartCountElements = document.querySelectorAll('.cart-count');
+        cartCountElements.forEach(element => {
+            element.textContent = count;
+            element.style.transform = 'scale(1.3)';
+            setTimeout(() => element.style.transform = 'scale(1)', 300);
+        });
+    }
+
+    function showNotification(type, message) {
+        // Use

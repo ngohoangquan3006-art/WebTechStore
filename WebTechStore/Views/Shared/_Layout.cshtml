@@ -1,0 +1,555 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - TechStore</title>
+
+    <style>
+        /* RESET & BASE */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #ffffff;
+            color: #333333;
+            line-height: 1.6;
+        }
+
+        /* HEADER */
+        .customer-header {
+            background: white;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            width: 100%;
+        }
+
+        .header-top {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+            padding: 8px 0;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .header-main {
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* LOGO */
+        .logo {
+            font-size: 2.4rem;
+            font-weight: 800;
+            text-decoration: none;
+            color: #dc3545;
+            font-family: 'Arial Rounded MT Bold', 'Segoe UI', sans-serif;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+            color: #c82333;
+        }
+
+        .logo-icon {
+            font-size: 2.2rem;
+        }
+
+        /* SEARCH BAR */
+        .search-container {
+            flex: 1;
+            max-width: 500px;
+            margin: 0 30px;
+            position: relative;
+        }
+
+        .search-bar {
+            display: flex;
+            width: 100%;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e9ecef;
+            border-right: none;
+            border-radius: 25px 0 0 25px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: #dc3545;
+            box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 0 25px 25px 0;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-btn:hover {
+            background: linear-gradient(135deg, #c82333, #b21f2d);
+            transform: translateX(2px);
+        }
+
+        /* HEADER ACTIONS */
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+            padding: 8px 12px;
+            border-radius: 8px;
+            min-width: 70px;
+        }
+
+        .action-btn:hover {
+            background: rgba(220, 53, 69, 0.08);
+            color: #dc3545;
+            transform: translateY(-2px);
+        }
+
+        .action-icon {
+            font-size: 1.6rem;
+            margin-bottom: 5px;
+        }
+
+        .cart-container {
+            position: relative;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            border: 2px solid white;
+        }
+
+        /* DROPDOWN */
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #6c757d;
+            text-decoration: none;
+            font-size: 0.9rem;
+            padding: 10px 15px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            min-width: 150px;
+        }
+
+        .dropdown-toggle:hover {
+            background: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            min-width: 220px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-radius: 10px;
+            z-index: 1000;
+            padding: 10px 0;
+            border: 1px solid #e9ecef;
+            margin-top: 5px;
+        }
+
+        .dropdown:hover .dropdown-menu {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @@keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            color: #495057;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .dropdown-item:hover {
+            background: #f8f9fa;
+            color: #dc3545;
+            padding-left: 25px;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: #e9ecef;
+            margin: 8px 20px;
+        }
+
+        /* NAVIGATION */
+        .main-nav {
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 30px;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            justify-content: center;
+            padding: 0;
+            flex-wrap: wrap;
+        }
+
+        .nav-item {
+            margin: 0;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 16px 20px;
+            text-decoration: none;
+            color: #495057;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: #dc3545;
+            background: rgba(220, 53, 69, 0.05);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 3px;
+            background: #dc3545;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 80%;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            min-height: calc(100vh - 300px);
+            padding: 30px 0;
+            background: #ffffff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* RESPONSIVE */
+        @@media (max-width: 1024px) {
+            .header-main {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            .search-container {
+                order: 3;
+                max-width: 100%;
+                margin: 10px 0 0;
+            }
+
+            .header-actions {
+                order: 2;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .header-main {
+                padding: 15px;
+            }
+
+            .logo {
+                font-size: 2rem;
+            }
+
+            .nav-menu {
+                justify-content: flex-start;
+                overflow-x: auto;
+                padding: 10px 0;
+            }
+
+            .nav-item {
+                flex-shrink: 0;
+            }
+
+            .nav-link {
+                padding: 12px 15px;
+                font-size: 0.9rem;
+            }
+
+            .header-actions {
+                gap: 10px;
+            }
+
+            .action-btn {
+                min-width: 60px;
+                padding: 6px 8px;
+                font-size: 0.8rem;
+            }
+
+            .action-icon {
+                font-size: 1.4rem;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .logo {
+                font-size: 1.8rem;
+            }
+
+            .logo-icon {
+                display: none;
+            }
+
+            .header-top {
+                font-size: 0.75rem;
+                padding: 6px 0;
+            }
+
+            .dropdown-toggle {
+                min-width: 120px;
+                padding: 8px 10px;
+                font-size: 0.85rem;
+            }
+
+            .nav-link {
+                padding: 10px 12px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+
+    @RenderSection("styles", required: false)
+</head>
+<body>
+    
+    <header class="customer-header">
+
+        <div class="header-main">
+       
+            <a href="@Url.Action("Index", "Home")" class="logo">
+                <span class="logo-icon">⚡</span>
+                <span>TechStore</span>
+            </a>
+
+         
+            <div class="search-container">
+                <div class="search-bar">
+                    <input type="text" class="search-input" placeholder="Tìm kiếm sản phẩm, thương hiệu..."
+                           value="@Request.QueryString["search"]">
+                    <button class="search-btn">
+                        🔍 Tìm kiếm
+                    </button>
+                </div>
+            </div>
+
+           
+            <div class="header-actions">
+                @if (User.Identity.IsAuthenticated && Session["CustomerUsername"] != null)
+                {
+
+                    <div class="dropdown">
+                        <button class="dropdown-toggle" type="button">
+                            <span style="font-size: 1.2rem;">👤</span>
+                            <div style="text-align: left;">
+                                <div style="font-weight: 600; color: #dc3545;">Xin chào!</div>
+                                <div style="font-size: 0.85rem;">@Session["CustomerUsername"]</div>
+                            </div>
+                            <span style="margin-left: auto;">▼</span>
+                        </button>
+                        <div class="dropdown-menu">
+                            <a href="@Url.Action("Profile", "Customer")" class="dropdown-item">
+                                <span style="font-size: 1.1rem;">📋</span>
+                                <span>Hồ sơ cá nhân</span>
+                            </a>
+                            <a href="@Url.Action("OrderHistory", "Customer")" class="dropdown-item">
+                                <span style="font-size: 1.1rem;">📦</span>
+                                <span>Lịch sử đơn hàng</span>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="@Url.Action("Logout", "Customer")" class="dropdown-item" style="color: #dc3545;">
+                                <span style="font-size: 1.1rem;">🚪</span>
+                                <span>Đăng xuất</span>
+                            </a>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <a href="@Url.Action("Login", "Customer")" class="action-btn">
+                        <span class="action-icon">👤</span>
+                        <span>Đăng nhập</span>
+                    </a>
+                }
+
+                <a href="@Url.Action("Wishlist", "Home")" class="action-btn">
+                    <span class="action-icon">❤️</span>
+                    <span>Yêu thích</span>
+                </a>
+
+                <div class="cart-container">
+                    <a href="@Url.Action("Index", "Cart")" class="cart-icon">
+                        <i class="fas fa-shopping-cart">🛒</i>
+                        <span id="cart-count" class="cart-count">
+                            @{
+                                var cart = Session["Cart"] as WebTechStore.Models.ShoppingCart;
+                                var cartCount = cart?.TotalItems ?? 0;
+                            }
+                            @cartCount
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <nav class="main-nav">
+            <div class="nav-container">
+                <ul class="nav-menu">
+                    <li class="nav-item"><a href="@Url.Action("Index", "Home")" class="nav-link">🏠 Trang chủ</a></li>
+                    <li class="nav-item"><a href="@Url.Action("Products", "Category", new { id = 1 })" class="nav-link">📱 Điện thoại</a></li>
+                    <li class="nav-item"><a href="@Url.Action("Products", "Category", new { id = 5 })" class="nav-link">💻 Laptop</a></li>
+                    <li class="nav-item"><a href="@Url.Action("Products", "Category", new { id = 2 })" class="nav-link">🎧 Tai nghe</a></li>
+                    <li class="nav-item"><a href="@Url.Action("Products", "Category", new { id = 4 })" class="nav-link">⌚ Đồng hồ</a></li>
+                    <li class="nav-item"><a href="@Url.Action("Products", "Category", new { id = 3 })" class="nav-link">🔧 Phụ kiện</a></li>
+                    <li class="nav-item"><a href="@Url.Action("All", "Category")" class="nav-link">📂 Tất cả danh mục</a></li>
+                    <li class="nav-item"><a href="@Url.Action("About", "Home")" class="nav-link">ℹ️ Giới thiệu</a></li>
+                    <li class="nav-item"><a href="@Url.Action("Contact", "Home")" class="nav-link">📞 Liên hệ</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        @RenderBody()
+    </main>
+
+
+    <footer style="background: #343a40; color: white; padding: 3rem 0 1rem; margin-top: 4rem;">
+        <div class="container">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
+                <div>
+                    <h3 style="color: #dc3545; margin-bottom: 1rem;">Về TechStore</h3>
+                    <p>Chuyên cung cấp các sản phẩm công nghệ chính hãng với giá tốt nhất thị trường.</p>
+                </div>
+
+                <div>
+                    <h3 style="color: #dc3545; margin-bottom: 1rem;">Danh mục</h3>
+                    <ul style="list-style: none;">
+                        <li><a href="#" style="color: #adb5bd; text-decoration: none;">Điện thoại</a></li>
+                        <li><a href="#" style="color: #adb5bd; text-decoration: none;">Laptop</a></li>
+                        <li><a href="#" style="color: #adb5bd; text-decoration: none;">Tai nghe</a></li>
+                        <li><a href="#" style="color: #adb5bd; text-decoration: none;">Đồng hồ thông minh</a></li>
+                        <li><a href="#" style="color: #adb5bd; text-decoration: none;">Phụ kiện</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 style="color: #dc3545; margin-bottom: 1rem;">Hỗ trợ</h3>
+                    <ul style="list-style: none;">
+                        <li><a href="#" style="color: #adb5bd; text-decoration: none;">Trung tâm hỗ trợ</a></li>
+                        <li><a href="#" style="color: #adb5bd; text-decoration: none;">Hướng dẫn mua hàng</a></li>
+                        <li><a href="#" style="color: #adb5bd; text-decoration: none;">Chính sách bảo hành</a></li>
+                        <li><a href="#" style="color: #adb5bd; text-decoration: none;">Đổi trả sản phẩm</a></li>
+                        <li><a href="#" style="color: #adb5bd; text-decoration: none;">Liên hệ</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 style="color: #dc3545; margin-bottom: 1rem;">Liên hệ</h3>
+                    <ul style="list-style: none;">
+                        <li>📞 1900 1234</li>
+                        <li>✉️ support@techstore.vn</li>
+                        <li>🏢 123 Nguyễn Văn Linh, Q.7, TP.HCM</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div style="text-align: center; padding-top: 2rem; border-top: 1px solid #495057;">
+                <p>&copy; 2024 TechStore. Tất cả các quyền được bảo lưu.</p>
+            </div>
+        </div>
+    </footer>
+
+    @RenderSection("scripts", required: false)
+</body>
+</html>

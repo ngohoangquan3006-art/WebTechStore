@@ -1,0 +1,58 @@
+﻿@model IEnumerable<WebTechStore.Models.User>
+@{
+    ViewBag.Title = "Quản lý tài khoản";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <h1>Quản lý tài khoản</h1>
+    <p>Quản lý thông tin tài khoản khách hàng</p>
+</div>
+
+<div class="table-container">
+    <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 1rem;">
+        <h3>Danh sách tài khoản khách hàng</h3>
+        <span class="badge" style="background: #dc3545; color: white; padding: 0.5rem 1rem; border-radius: 20px;">
+            Tổng: @Model.Count() tài khoản
+        </span>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Tên đăng nhập</th>
+                <th>Vai trò</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td>@user.Username</td>
+                    <td>
+                        <span style="padding: 0.25rem 0.5rem; border-radius: 15px; font-size: 0.8rem;
+                              background: @(user.UserRole == "A" ? "#dc3545" : "#28a745"); color: white;">
+                            @(user.UserRole == "A" ? "Admin" : "Customer")
+                        </span>
+                    </td>
+                    <td>
+                        <a href="@Url.Action("EditTaiKhoan", "Admin", new { id = user.Username })" class="btn btn-edit">Sửa</a>
+                        <a href="@Url.Action("DeleteTaiKhoan", "Admin", new { id = user.Username })" class="btn btn-delete">Xóa</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<style>
+    .badge {
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .btn {
+        margin-right: 0.5rem;
+    }
+</style>

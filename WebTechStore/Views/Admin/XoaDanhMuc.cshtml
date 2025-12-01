@@ -1,0 +1,68 @@
+﻿@model WebTechStore.Models.Category
+@{
+    ViewBag.Title = "Xóa danh mục";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    int productCount = ViewBag.ProductCount;
+}
+
+<div class="page-header">
+    <h1>Xóa danh mục</h1>
+    <p>Xác nhận xóa danh mục khỏi hệ thống</p>
+</div>
+
+<div class="table-container">
+    @if (productCount > 0)
+    {
+        <div class="alert alert-danger" style="background: #f8d7da; color: #721c24; padding: 1rem; border-radius: 5px; border: 1px solid #f5c6cb; margin-bottom: 1.5rem;">
+            <h4 style="margin-bottom: 0.5rem;">🚫 Không thể xóa!</h4>
+            <p style="margin-bottom: 0;">
+                Danh mục <strong>@Model.CategoryName</strong> đang có <strong>@productCount sản phẩm</strong>.
+                Vui lòng xóa hoặc di chuyển các sản phẩm trước khi xóa danh mục.
+            </p>
+        </div>
+
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="@Url.Action("QuanLyDanhMuc")" class="btn btn-primary" style="padding: 0.75rem 2rem;">
+                ↩️ Quay lại danh sách
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning" style="background: #fff3cd; color: #856404; padding: 1rem; border-radius: 5px; border: 1px solid #ffeaa7; margin-bottom: 1.5rem;">
+            <h4 style="margin-bottom: 0.5rem;">⚠️ Cảnh báo!</h4>
+            <p style="margin-bottom: 0;">
+                Bạn có chắc chắn muốn xóa danh mục <strong>"@Model.CategoryName"</strong> không?
+                Hành động này không thể hoàn tác!
+            </p>
+        </div>
+
+        <div class="form-group">
+            <label style="font-weight: bold; color: #495057;">Mã danh mục:</label>
+            <div style="padding: 0.75rem; background: #f8f9fa; border-radius: 5px; color: #6c757d;">
+                #@Model.CategoryID
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label style="font-weight: bold; color: #495057;">Tên danh mục:</label>
+            <div style="padding: 0.75rem; background: #f8f9fa; border-radius: 5px; color: #343a40; font-size: 1.1rem;">
+                @Model.CategoryName
+            </div>
+        </div>
+
+        @using (Html.BeginForm("XoaDanhMucConfirmed", "Admin", new { id = Model.CategoryID }, FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+
+            <div style="display: flex; gap: 1rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #dee2e6;">
+                <button type="submit" class="btn btn-delete" style="padding: 0.75rem 2rem;">
+                    🗑️ Xác nhận xóa
+                </button>
+                <a href="@Url.Action("QuanLyDanhMuc")" class="btn" style="background: #6c757d; color: white; padding: 0.75rem 2rem; text-decoration: none;">
+                    ↩️ Quay lại
+                </a>
+            </div>
+        }
+    }
+</div>

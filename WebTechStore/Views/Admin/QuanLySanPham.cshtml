@@ -1,0 +1,57 @@
+﻿@model IEnumerable<WebTechStore.Models.Product>
+@{
+    ViewBag.Title = "Quản lý sản phẩm";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <h1>Quản lý sản phẩm</h1>
+    <p>Quản lý danh sách sản phẩm trong cửa hàng</p>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+    <a href="@Url.Action("ThemSanPham")" class="btn btn-success">+ Thêm sản phẩm mới</a>
+    <span class="badge" style="background: #ffc107; color: #212529; padding: 0.5rem 1rem; border-radius: 20px;">
+        Tổng: @Model.Count() sản phẩm
+    </span>
+</div>
+
+<div class="table-container">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Tên sản phẩm</th>
+                <th>Danh mục</th>
+                <th>Giá</th>
+                <th>Hình ảnh</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var product in Model)
+            {
+                <tr>
+                    <td>@product.ProductID</td>
+                    <td>@product.ProductName</td>
+                    <td>@(product.Category?.CategoryName ?? "N/A")</td>
+                    <td style="color: #dc3545; font-weight: bold;">@string.Format("{0:N0} đ", product.ProductPrice)</td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(product.ProductImage))
+                        {
+                            <img src="@product.ProductImage" style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;" />
+                        }
+                        else
+                        {
+                            <span>No image</span>
+                        }
+                    </td>
+                    <td>
+                        <a href="@Url.Action("EditSanPham", "Admin", new { id = product.ProductID })" class="btn btn-edit">Sửa</a>
+                        <a href="@Url.Action("DeleteSanPham", "Admin", new { id = product.ProductID })" class="btn btn-delete">Xóa</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

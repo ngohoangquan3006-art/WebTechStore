@@ -1,0 +1,44 @@
+﻿@model WebTechStore.Models.Category
+@{
+    ViewBag.Title = "Sửa danh mục";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <h1>Sửa danh mục</h1>
+    <p>Cập nhật thông tin danh mục: @Model.CategoryName</p>
+</div>
+
+<div class="table-container">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" style="background: #d4edda; color: #155724; padding: 1rem; border-radius: 5px; border: 1px solid #c3e6cb; margin-bottom: 1rem;">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @using (Html.BeginForm("SuaDanhMuc", "Admin", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(model => model.CategoryID)
+
+        <div class="form-group">
+            <label>Tên danh mục <span style="color: #dc3545;">*</span></label>
+            @Html.TextBoxFor(model => model.CategoryName, new { @class = "form-control", required = "required" })
+            @Html.ValidationMessageFor(model => model.CategoryName, "", new { @class = "text-danger" })
+            @if (ViewData.ModelState[""] != null && ViewData.ModelState[""].Errors.Count > 0)
+            {
+                <span class="text-danger">@ViewData.ModelState[""].Errors[0].ErrorMessage</span>
+            }
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-primary" style="padding: 0.75rem 2rem;">
+                💾 Cập nhật
+            </button>
+            <a href="@Url.Action("QuanLyDanhMuc")" class="btn" style="background: #6c757d; color: white; padding: 0.75rem 2rem; text-decoration: none;">
+                ↩️ Quay lại
+            </a>
+        </div>
+    }
+</div>

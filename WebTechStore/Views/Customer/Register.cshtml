@@ -1,0 +1,159 @@
+﻿@model WebTechStore.Models.RegisterViewModel
+@{
+    ViewBag.Title = "Đăng ký";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* Căn giữa toàn trang */
+    .form-container {
+        width: 420px;
+        margin: 60px auto;
+        padding: 30px;
+        background: #fff;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        border-top: 6px solid #e63946; /* viền đỏ nhạt */
+    }
+
+    /* Label */
+    .form-group label {
+        font-weight: 600;
+        color: #d62828;
+    }
+
+    /* Input */
+    .form-control {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 10px 12px;
+        transition: 0.25s;
+    }
+
+        .form-control:focus {
+            border-color: #e63946;
+            box-shadow: 0 0 6px rgba(230,57,70,0.4);
+        }
+
+    /* Nút đăng ký */
+    .btn-auth.btn-register {
+        width: 100%;
+        padding: 12px;
+        font-size: 17px;
+        font-weight: 600;
+        background-color: #e63946;
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        transition: 0.3s;
+    }
+
+        .btn-auth.btn-register:hover {
+            background-color: #d62828;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(214,40,40,0.3);
+        }
+
+    /* Lỗi */
+    .text-danger {
+        font-size: 14px;
+    }
+
+</style>
+<div class="auth-container">
+    <div class="auth-box">
+        <h2 class="auth-title">Đăng ký tài khoản</h2>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">
+                @ViewBag.Error
+            </div>
+        }
+        <div class="form-container">
+            @using (Html.BeginForm("Register", "Customer", FormMethod.Post))
+            {
+                <div class="form-group">
+                    @Html.LabelFor(m => m.FullName)
+                    @Html.TextBoxFor(m => m.FullName, new { @class = "form-control", placeholder = "Tên Khách Hàng" })
+                    @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Phone)
+                    @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", placeholder = "số điện thoại" })
+                    @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Email)
+                    @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "Nhập email" })
+                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Address)
+                    @Html.TextAreaFor(m => m.Address, new { @class = "form-control", rows = 3, placeholder = "Địa chỉ nhận hàng" })
+                    @Html.ValidationMessageFor(m => m.Address, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Username)
+                    @Html.TextBoxFor(m => m.Username, new { @class = "form-control", placeholder = "Tên đăng nhập" })
+                    @Html.ValidationMessageFor(m => m.Username, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Password)
+                    @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Mật khẩu ít nhất 6 ký tự" })
+                    @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(m => m.ConfirmPassword)
+                    @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control", placeholder = "Nhập lại mật khẩu" })
+                    @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "text-danger" })
+                </div>
+
+                <button type="submit" class="btn-auth btn-register">Đăng ký</button>
+            }
+        </div>
+
+            <div class="auth-links">
+                <p>Đã có tài khoản? <a href="@Url.Action("Login")">Đăng nhập ngay</a></p>
+            </div>
+        </div>
+    </div>
+
+<style>
+    .btn-register {
+        background: #28a745;
+        color: white;
+        margin-top: 0.5rem;
+    }
+
+        .btn-register:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+    .alert-success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    .text-danger {
+        color: #dc3545;
+        font-size: 0.85rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+</style>

@@ -1,0 +1,545 @@
+﻿@model WebTechStore.Models.ThanhToanViewModel
+@{
+    ViewBag.Title = "Thanh toán";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="checkout-container">
+    <div class="checkout-header">
+        <h1>Thanh toán đơn hàng</h1>
+        <p>Hoàn tất thông tin để đặt hàng</p>
+    </div>
+
+    <div class="checkout-content">
+        <!-- Thông tin khách hàng -->
+        <div class="checkout-section">
+            <div class="section-header">
+                <h2><span style="color: #28a745;">👤</span> Thông tin giao hàng</h2>
+            </div>
+
+            @using (Html.BeginForm("ThanhToan", "Cart", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.CustomerInfo.FullName, "Họ và tên *")
+                        @Html.TextBoxFor(m => m.CustomerInfo.FullName, new
+                        {
+                            @class = "form-control",
+                            placeholder = "Nguyễn Văn A",
+                            required = "required"
+                        })
+                        @Html.ValidationMessageFor(m => m.CustomerInfo.FullName, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.CustomerInfo.Phone, "Số điện thoại *")
+                        @Html.TextBoxFor(m => m.CustomerInfo.Phone, new
+                        {
+                            @class = "form-control",
+                            placeholder = "0987654321",
+                            required = "required"
+                        })
+                        @Html.ValidationMessageFor(m => m.CustomerInfo.Phone, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.CustomerInfo.Email, "Email *")
+                        @Html.TextBoxFor(m => m.CustomerInfo.Email, new
+                        {
+                            @class = "form-control",
+                            placeholder = "example@email.com",
+                            type = "email",
+                            required = "required"
+                        })
+                        @Html.ValidationMessageFor(m => m.CustomerInfo.Email, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="form-group full-width">
+                        @Html.LabelFor(m => m.CustomerInfo.Address, "Địa chỉ giao hàng *")
+                        @Html.TextAreaFor(m => m.CustomerInfo.Address, new
+                        {
+                            @class = "form-control",
+                            rows = 3,
+                            placeholder = "Số nhà, đường, phường/xã, quận/huyện, thành phố",
+                            required = "required"
+                        })
+                        @Html.ValidationMessageFor(m => m.CustomerInfo.Address, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <!-- Phương thức thanh toán -->
+                <div class="checkout-section">
+                    <div class="section-header">
+                        <h2><span style="color: #007bff;">💳</span> Phương thức thanh toán</h2>
+                    </div>
+
+                    <div class="payment-methods">
+                        <label class="payment-method">
+                            <input type="radio" name="PaymentMethod" value="COD" checked>
+                            <div class="payment-content">
+                                <span class="payment-icon">📦</span>
+                                <div>
+                                    <strong>Thanh toán khi nhận hàng (COD)</strong>
+                                    <p>Thanh toán bằng tiền mặt khi nhận hàng</p>
+                                </div>
+                            </div>
+                        </label>
+
+                        <label class="payment-method">
+                            <input type="radio" name="PaymentMethod" value="BankTransfer">
+                            <div class="payment-content">
+                                <span class="payment-icon">🏦</span>
+                                <div>
+                                    <strong>Chuyển khoản ngân hàng</strong>
+                                    <p>Chuyển khoản qua Internet Banking</p>
+                                </div>
+                            </div>
+                        </label>
+
+                        <label class="payment-method">
+                            <input type="radio" name="PaymentMethod" value="Momo">
+                            <div class="payment-content">
+                                <span class="payment-icon">📱</span>
+                                <div>
+                                    <strong>Ví điện tử MoMo</strong>
+                                    <p>Thanh toán qua ứng dụng MoMo</p>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Xác nhận đơn hàng -->
+                <div class="checkout-actions">
+                    <a href="@Url.Action("Index", "Cart")" class="btn-back">
+                        ← Quay lại giỏ hàng
+                    </a>
+                    <button type="submit" class="btn-confirm">
+                        ✅ Xác nhận đặt hàng
+                    </button>
+                </div>
+            }
+        </div>
+
+        <!-- Tóm tắt đơn hàng -->
+        <div class="order-summary">
+            <div class="summary-card">
+                <h3>Tóm tắt đơn hàng</h3>
+
+                <div class="order-items">
+                    @if (Model.Cart.Items.Any())
+                    {
+                        foreach (var item in Model.Cart.Items)
+                        {
+                            <div class="order-item">
+                                <div class="item-info">
+                                    <span class="item-name">@item.ProductName</span>
+                                    <span class="item-quantity">x @item.Quantity</span>
+                                </div>
+                                <span class="item-price">@string.Format("{0:N0} ₫", item.Total)</span>
+                            </div>
+                        }
+                    }
+                </div>
+
+                <div class="summary-details">
+                    <div class="summary-row">
+                        <span>Tạm tính:</span>
+                        <span>@string.Format("{0:N0} ₫", Model.Cart.TotalAmount)</span>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Phí vận chuyển:</span>
+                        <span style="color: #28a745;">Miễn phí</span>
+                    </div>
+
+                    <div class="summary-divider"></div>
+
+                    <div class="summary-row total">
+                        <span>Tổng cộng:</span>
+                        <span class="total-amount">@string.Format("{0:N0} ₫", Model.Cart.TotalAmount)</span>
+                    </div>
+                </div>
+
+                <div class="order-notice">
+                    <p>📢 <strong>Lưu ý:</strong></p>
+                    <ul>
+                        <li>Đơn hàng sẽ được xử lý trong vòng 24h</li>
+                        <li>Nhân viên sẽ liên hệ xác nhận đơn hàng</li>
+                        <li>Thời gian giao hàng: 2-4 ngày làm việc</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Checkout Container */
+    .checkout-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .checkout-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+
+    .checkout-header h1 {
+        color: #2c3e50;
+        font-size: 2.2rem;
+        margin-bottom: 10px;
+    }
+
+    .checkout-header p {
+        color: #7f8c8d;
+        font-size: 1.1rem;
+    }
+
+    /* Checkout Content */
+    .checkout-content {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 30px;
+    }
+
+    /* Checkout Sections */
+    .checkout-section {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+
+    .section-header {
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .section-header h2 {
+        color: #2c3e50;
+        font-size: 1.4rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    /* Form Styles */
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #495057;
+        font-weight: 500;
+        font-size: 0.95rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #dc3545;
+        box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+    }
+
+    .form-control[type="email"]:invalid:focus {
+        border-color: #dc3545;
+    }
+
+    .text-danger {
+        color: #dc3545;
+        font-size: 0.85rem;
+        margin-top: 5px;
+        display: block;
+    }
+
+    /* Payment Methods */
+    .payment-methods {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .payment-method {
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .payment-method:hover {
+        border-color: #dc3545;
+        background: #fff9f9;
+    }
+
+    .payment-method input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+    }
+
+    .payment-method input[type="radio"]:checked + .payment-content {
+        color: #dc3545;
+    }
+
+    .payment-method input[type="radio"]:checked ~ .payment-content::before {
+        content: "✓";
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: #dc3545;
+        color: white;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+    }
+
+    .payment-content {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        position: relative;
+    }
+
+    .payment-icon {
+        font-size: 2rem;
+        width: 50px;
+        text-align: center;
+    }
+
+    .payment-content div {
+        flex: 1;
+    }
+
+    .payment-content strong {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 1rem;
+    }
+
+    .payment-content p {
+        color: #6c757d;
+        font-size: 0.9rem;
+        margin: 0;
+    }
+
+    /* Checkout Actions */
+    .checkout-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 25px;
+        margin-top: 25px;
+        border-top: 1px solid #e9ecef;
+    }
+
+    .btn-back {
+        padding: 12px 30px;
+        background: #6c757d;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-back:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+    }
+
+    .btn-confirm {
+        padding: 15px 40px;
+        background: linear-gradient(135deg, #28a745, #218838);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .btn-confirm:hover {
+        background: linear-gradient(135deg, #218838, #1e7e34);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+    }
+
+    /* Order Summary */
+    .order-summary {
+        position: sticky;
+        top: 20px;
+    }
+
+    .summary-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        padding: 25px;
+    }
+
+    .summary-card h3 {
+        color: #2c3e50;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .order-items {
+        max-height: 300px;
+        overflow-y: auto;
+        margin-bottom: 20px;
+        padding-right: 10px;
+    }
+
+    .order-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid #f8f9fa;
+    }
+
+    .item-info {
+        flex: 1;
+    }
+
+    .item-name {
+        display: block;
+        color: #495057;
+        font-size: 0.95rem;
+        margin-bottom: 3px;
+    }
+
+    .item-quantity {
+        color: #6c757d;
+        font-size: 0.85rem;
+    }
+
+    .item-price {
+        font-weight: 600;
+        color: #dc3545;
+    }
+
+    /* Summary Details */
+    .summary-details {
+        margin: 20px 0;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        color: #495057;
+    }
+
+    .summary-row.total {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-top: 15px;
+        color: #2c3e50;
+    }
+
+    .total-amount {
+        color: #dc3545;
+        font-size: 1.5rem;
+    }
+
+    .summary-divider {
+        height: 1px;
+        background: #e9ecef;
+        margin: 15px 0;
+    }
+
+    /* Order Notice */
+    .order-notice {
+        background: #e8f4ff;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 20px;
+        border-left: 4px solid #007bff;
+    }
+
+    .order-notice p {
+        color: #0066cc;
+        margin-bottom: 10px;
+        font-size: 0.95rem;
+    }
+
+    .order-notice ul {
+        margin: 0;
+        padding-left: 20px;
+        color: #495057;
+        font-size: 0.9rem;
+    }
+
+    .order-notice li {
+        margin-bottom: 5px;
+    }
+
+    /* Responsive */
+    @@media (max-width: 992px) {
+        .checkout-content {
+            grid-template-columns: 1fr;
+        }
+
+        .order-summary {
+            position: static;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .checkout-actions {
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .btn-back,
+        .btn-confirm {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>

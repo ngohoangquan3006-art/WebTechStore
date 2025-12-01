@@ -1,0 +1,166 @@
+﻿@model WebTechStore.Models.Product
+@{
+    ViewBag.Title = "Xóa sản phẩm";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <h1>Xóa sản phẩm</h1>
+    <p>Xác nhận xóa sản phẩm khỏi hệ thống</p>
+</div>
+
+<div class="table-container">
+    <div class="alert alert-danger" style="background: #f8d7da; color: #721c24; padding: 1rem; border-radius: 5px; border: 1px solid #f5c6cb; margin-bottom: 1.5rem;">
+        <h4 style="margin-bottom: 0.5rem;">⚠️ Cảnh báo quan trọng!</h4>
+        <p style="margin-bottom: 0.5rem;">Bạn có chắc chắn muốn xóa sản phẩm <strong>"@Model.ProductName"</strong> không?</p>
+        <p style="margin-bottom: 0; font-weight: bold;">Hành động này không thể hoàn tác và có thể ảnh hưởng đến các đơn hàng liên quan!</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+        <!-- Hình ảnh sản phẩm -->
+        <div style="text-align: center;">
+            @if (!string.IsNullOrEmpty(Model.ProductImage))
+            {
+                <img src="@Model.ProductImage" alt="@Model.ProductName"
+                     style="width: 200px; height: 200px; object-fit: cover; border-radius: 10px; border: 2px solid #dee2e6;" />
+            }
+            else
+            {
+                <div style="width: 200px; height: 200px; background: #f8f9fa; border: 2px dashed #dee2e6;
+                     border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #6c757d;">
+                    📦 No Image
+                </div>
+            }
+        </div>
+
+        <!-- Thông tin sản phẩm -->
+        <div>
+            <div class="form-group">
+                <label style="font-weight: bold; color: #495057;">Mã sản phẩm:</label>
+                <div style="padding: 0.75rem; background: #f8f9fa; border-radius: 5px; color: #6c757d;">
+                    #@Model.ProductID
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label style="font-weight: bold; color: #495057;">Tên sản phẩm:</label>
+                <div style="padding: 0.75rem; background: #f8f9fa; border-radius: 5px; color: #343a40; font-size: 1.1rem;">
+                    @Model.ProductName
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label style="font-weight: bold; color: #495057;">Giá:</label>
+                <div style="padding: 0.75rem; background: #f8f9fa; border-radius: 5px; color: #dc3545; font-weight: bold; font-size: 1.1rem;">
+                    @string.Format("{0:N0} đ", Model.ProductPrice)
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label style="font-weight: bold; color: #495057;">Mô tả:</label>
+                <div style="padding: 0.75rem; background: #f8f9fa; border-radius: 5px; color: #495057; min-height: 60px;">
+                    @(string.IsNullOrEmpty(Model.ProductDecription) ? "Không có mô tả" : Model.ProductDecription)
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label style="font-weight: bold; color: #495057;">Danh mục:</label>
+                <div style="padding: 0.75rem; background: #f8f9fa; border-radius: 5px; color: #495057;">
+                    @(Model.Category?.CategoryName ?? "Không xác định")
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kiểm tra sản phẩm có trong đơn hàng không -->
+    @{
+        var db = new WebTechStore.Models.DBTECHSTOREEntities();
+        var orderDetailsCount = db.OrderDetail.Count(od => od.ProductID == Model.ProductID);
+    }
+
+    @if (orderDetailsCount > 0)
+    {
+        <div class="alert alert-warning" style="background: #fff3cd; color: #856404; padding: 1rem; border-radius: 5px; border: 1px solid #ffeaa7; margin-bottom: 1.5rem;">
+            <h5 style="margin-bottom: 0.5rem;">📋 Lưu ý quan trọng!</h5>
+            <p style="margin-bottom: 0;">
+                Sản phẩm này đang có trong <strong>@orderDetailsCount đơn hàng</strong>.
+                Nếu xóa, thông tin sản phẩm trong các đơn hàng cũ sẽ bị ảnh hưởng.
+            </p>
+        </div>
+    }
+
+    @using (Html.BeginForm("DeleteSanPhamConfirmed", "Admin", new { id = Model.ProductID }, FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #dee2e6;">
+            <button type="submit" class="btn btn-delete"
+                    style="padding: 0.75rem 2rem; font-size: 1.1rem; background: #dc3545; border: none;"
+                    onclick="return confirm('Bạn có CHẮC CHẮN muốn xóa sản phẩm này? Hành động này không thể hoàn tác!')">
+                🗑️ Xác nhận xóa
+            </button>
+
+            <a href="@Url.Action("QuanLySanPham")" class="btn"
+               style="padding: 0.75rem 2rem; font-size: 1.1rem; background: #6c757d; color: white; text-decoration: none; border-radius: 5px;">
+                ↩️ Quay lại
+            </a>
+        </div>
+    }
+</div>
+
+<style>
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 0.5rem;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        font-weight: 600;
+    }
+
+    .btn-delete {
+        background: #dc3545;
+        color: white;
+    }
+
+        .btn-delete:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+        }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+</style>
+
+<script>
+    // Thêm cảnh báo trước khi submit form
+    document.addEventListener('DOMContentLoaded', function() {
+        var form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                var confirmed = confirm('⚠️ CẢNH BÁO CUỐI CÙNG!\n\nBạn có THỰC SỰ chắc chắn muốn xóa sản phẩm "@Model.ProductName"?\n\nHành động này sẽ:\n• Xóa vĩnh viễn sản phẩm\n• Ảnh hưởng đến @orderDetailsCount đơn hàng liên quan\n• KHÔNG THỂ hoàn tác!');
+
+                if (!confirmed) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+        }
+    });
+</script>

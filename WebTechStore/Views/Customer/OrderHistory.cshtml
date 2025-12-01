@@ -1,0 +1,432 @@
+﻿@model List<WebTechStore.Models.OrderHistoryViewModel>
+@{
+    ViewBag.Title = "Lịch sử đơn hàng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <div class="order-history-header">
+        <h1>📦 Lịch sử đơn hàng</h1>
+        <p>Xem lại các đơn hàng bạn đã đặt</p>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Error
+        </div>
+    }
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="orders-container">
+            @foreach (var order in Model)
+            {
+                <div class="order-card">
+                    <div class="order-header">
+                        <div>
+                            <h3>Đơn hàng #@order.OrderID</h3>
+                            <p class="order-date">📅 @order.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
+                        </div>
+                        <div class="order-status">
+                            <span class="status-badge @GetStatusClass(order.PaymentStatus)">
+                                @order.PaymentStatus
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="order-body">
+                        <div class="order-items">
+                            <h4>Chi tiết sản phẩm:</h4>
+                            @foreach (var detail in order.OrderDetails.Take(2))
+                            {
+                                <div class="order-item">
+                                    <div class="item-info">
+                                        <span class="item-name">@detail.ProductName</span>
+                                        <span class="item-quantity">x @detail.Quantity</span>
+                                    </div>
+                                    <div class="item-price">@string.Format("{0:N0} ₫", detail.TotalPrice)</div>
+                                </div>
+                            }
+                            @if (order.OrderDetails.Count > 2)
+                            {
+                                <p class="more-items">+ @(order.OrderDetails.Count - 2) sản phẩm khác</p>
+                            }
+                        </div>
+
+                        <div class="order-summary">
+                            <div class="summary-row">
+                                <span>Tổng sản phẩm:</span>
+                                <span>@order.TotalItems sản phẩm</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Địa chỉ giao hàng:</span>
+                                <span class="address">@order.AddressDelivery</span>
+                            </div>
+                            <div class="summary-row total">
+                                <span>Tổng tiền:</span>
+                                <span class="total-amount">@string.Format("{0:N0} ₫", order.TotalAmount)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="order-footer">
+                        <a href="@Url.Action("OrderDetail", new { id = order.OrderID })" class="btn-order-detail">
+                            👁️ Xem chi tiết
+                        </a>
+
+                        @if (order.PaymentStatus == "Đang chờ" || order.PaymentStatus == "Chờ xác nhận")
+                        {
+                            <a href="@Url.Action("CancelOrder", new { id = order.OrderID })"
+                               class="btn-cancel-order"
+                               onclick="return confirm('Bạn có chắc chắn muốn hủy đơn hàng #@order.OrderID?')">
+                                ❌ Hủy đơn
+                            </a>
+                        }
+
+                        @if (order.PaymentStatus == "Hoàn thành")
+                        {
+                            <button class="btn-review" onclick="openReview(@order.OrderID)">
+                                ⭐ Đánh giá
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-orders">
+            <div class="empty-icon">🛒</div>
+            <h3>Chưa có đơn hàng nào</h3>
+            <p>Hãy mua sắm và quay lại xem lịch sử đơn hàng của bạn</p>
+            <a href="@Url.Action("Index", "Home")" class="btn-shopping">
+                🛍️ Mua sắm ngay
+            </a>
+        </div>
+    }
+</div>
+
+<style>
+    .order-history-header {
+        text-align: center;
+        margin: 2rem 0 3rem;
+    }
+
+    .order-history-header h1 {
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+    }
+
+    .orders-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .order-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        margin-bottom: 1.5rem;
+        border: 1px solid #e9ecef;
+        overflow: hidden;
+    }
+
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem;
+        background: #f8f9fa;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .order-header h3 {
+        margin: 0;
+        color: #2c3e50;
+        font-size: 1.2rem;
+    }
+
+    .order-date {
+        color: #6c757d;
+        font-size: 0.9rem;
+        margin-top: 0.25rem;
+    }
+
+    .status-badge {
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-confirmed { background: #d1ecf1; color: #0c5460; }
+    .status-shipping { background: #d4edda; color: #155724; }
+    .status-delivered { background: #28a745; color: white; }
+    .status-cancelled { background: #f8d7da; color: #721c24; }
+
+    .order-body {
+        padding: 1.5rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+
+    .order-items {
+        padding-right: 1rem;
+        border-right: 1px solid #e9ecef;
+    }
+
+    .order-items h4 {
+        color: #495057;
+        margin-bottom: 1rem;
+        font-size: 1rem;
+    }
+
+    .order-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #f8f9fa;
+    }
+
+    .item-info {
+        flex: 1;
+    }
+
+    .item-name {
+        display: block;
+        color: #495057;
+        font-size: 0.9rem;
+    }
+
+    .item-quantity {
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+
+    .item-price {
+        font-weight: 600;
+        color: #dc3545;
+    }
+
+    .more-items {
+        color: #6c757d;
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+        font-style: italic;
+    }
+
+    .order-summary {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+    }
+
+    .summary-row.total {
+        border-top: 2px solid #dee2e6;
+        margin-top: 0.5rem;
+        padding-top: 1rem;
+        font-weight: 700;
+        font-size: 1.1rem;
+    }
+
+    .total-amount {
+        color: #dc3545;
+        font-size: 1.2rem;
+    }
+
+    .address {
+        color: #6c757d;
+        font-size: 0.9rem;
+        text-align: right;
+        max-width: 200px;
+    }
+
+    .order-footer {
+        padding: 1rem 1.5rem;
+        background: #f8f9fa;
+        border-top: 1px solid #e9ecef;
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+    }
+
+    .btn-order-detail,
+    .btn-cancel-order,
+    .btn-review {
+        padding: 0.5rem 1.5rem;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+    }
+
+    .btn-order-detail {
+        background: #007bff;
+        color: white;
+    }
+
+    .btn-order-detail:hover {
+        background: #0056b3;
+        transform: translateY(-2px);
+    }
+
+    .btn-cancel-order {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-cancel-order:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+    }
+
+    .btn-review {
+        background: #ffc107;
+        color: #212529;
+    }
+
+    .btn-review:hover {
+        background: #e0a800;
+        transform: translateY(-2px);
+    }
+
+    .empty-orders {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        max-width: 500px;
+        margin: 0 auto;
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        margin-bottom: 1.5rem;
+        opacity: 0.5;
+    }
+
+    .empty-orders h3 {
+        color: #6c757d;
+        margin-bottom: 0.5rem;
+    }
+
+    .btn-shopping {
+        display: inline-block;
+        margin-top: 1.5rem;
+        padding: 0.75rem 2rem;
+        background: #dc3545;
+        color: white;
+        text-decoration: none;
+        border-radius: 25px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-shopping:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+    }
+
+    .alert {
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+    }
+
+    .alert-success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    .alert-danger {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+
+    @@media (max-width: 768px) {
+        .order-body {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .order-items {
+            border-right: none;
+            border-bottom: 1px solid #e9ecef;
+            padding-right: 0;
+            padding-bottom: 1rem;
+        }
+
+        .order-footer {
+            flex-direction: column;
+        }
+
+        .btn-order-detail,
+        .btn-cancel-order,
+        .btn-review {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+
+<script>
+    function openReview(orderId) {
+        alert('Mở form đánh giá cho đơn hàng #' + orderId);
+        // Có thể mở modal hoặc redirect đến trang đánh giá
+    }
+
+    @functions {
+        public string GetStatusClass(string status)
+        {
+            switch (status)
+            {
+                case "Đang chờ":
+                case "Chờ xác nhận":
+                    return "status-pending";
+                case "Đã xác nhận":
+                    return "status-confirmed";
+                case "Đang giao hàng":
+                    return "status-shipping";
+                case "Hoàn thành":
+                    return "status-delivered";
+                case "Đã hủy":
+                    return "status-cancelled";
+                default:
+                    return "status-pending";
+            }
+        }
+    }
+</script>

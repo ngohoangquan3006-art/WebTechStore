@@ -1,0 +1,55 @@
+﻿@model IEnumerable<WebTechStore.Models.Order>
+@{
+    ViewBag.Title = "Quản lý đơn hàng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <h1>Quản lý đơn hàng</h1>
+    <p>Quản lý và theo dõi đơn hàng của khách hàng</p>
+</div>
+
+<div style="display: flex; justify-content: between; align-items: center; margin-bottom: 1.5rem;">
+    <h3>Danh sách đơn hàng</h3>
+    <span class="badge" style="background: #28a745; color: white; padding: 0.5rem 1rem; border-radius: 20px;">
+        Tổng: @Model.Count() đơn hàng
+    </span>
+</div>
+
+<div class="table-container">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Mã đơn</th>
+                <th>Khách hàng</th>
+                <th>Ngày đặt</th>
+                <th>Tổng tiền</th>
+                <th>Trạng thái</th>
+                <th>Địa chỉ giao</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var order in Model)
+            {
+                <tr>
+                    <td>#@order.OrderID</td>
+                    <td>@order.Customer?.CustomerName</td>
+                    <td>@order.OrderDate.ToString("dd/MM/yyyy")</td>
+                    <td style="color: #dc3545; font-weight: bold;">@string.Format("{0:N0} đ", order.TotalAmount)</td>
+                    <td>
+                        <span style="padding: 0.25rem 0.5rem; border-radius: 15px; font-size: 0.8rem;
+                              background: #ffc107; color: #212529;">
+                            @order.PaymentStatus
+                        </span>
+                    </td>
+                    <td>@order.AddressDelivery</td>
+                    <td>
+                        <a href="@Url.Action("EditDonHang", "Admin", new { id = order.OrderID })" class="btn btn-edit">Sửa</a>
+                        <a href="@Url.Action("ChiTietDonHang", "Admin", new { id = order.OrderID })" class="btn btn-primary">Chi tiết</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

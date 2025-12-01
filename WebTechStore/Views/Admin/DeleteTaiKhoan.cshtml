@@ -1,0 +1,37 @@
+﻿@model WebTechStore.Models.User
+@{
+    ViewBag.Title = "Xóa tài khoản";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <h1>Xóa tài khoản</h1>
+    <p>Xác nhận xóa tài khoản</p>
+</div>
+
+<div class="table-container">
+    <div class="alert alert-danger">
+        <h4>⚠️ Cảnh báo!</h4>
+        <p>Bạn có chắc chắn muốn xóa tài khoản <strong>@Model.Username</strong> không?</p>
+        <p>Hành động này không thể hoàn tác!</p>
+    </div>
+
+    <div class="form-group">
+        <label>Tên đăng nhập:</label>
+        <input type="text" class="form-control" value="@Model.Username" readonly>
+    </div>
+
+    <div class="form-group">
+        <label>Vai trò:</label>
+        <input type="text" class="form-control" value="@(Model.UserRole == "A" ? "Admin" : "Customer")" readonly>
+    </div>
+
+    @using (Html.BeginForm("DeleteTaiKhoanConfirmed", "Admin", new { id = Model.Username }, FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-delete">Xác nhận xóa</button>
+            <a href="@Url.Action("QuanLyTaiKhoan")" class="btn" style="background: #6c757d; color: white;">Hủy</a>
+        </div>
+    }
+</div>
